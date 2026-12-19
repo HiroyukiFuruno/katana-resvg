@@ -90,7 +90,7 @@ jobs:
         working-directory: tools/explorer-thumbnailer
         env:
           RUSTFLAGS: -Ctarget-feature=+crt-static # make sure it's static
-        run: cargo build
+        run: cargo build --release --locked
 
       # Unlike other binaries, viewsvg isn't built with crt-static
       - name: Build C API

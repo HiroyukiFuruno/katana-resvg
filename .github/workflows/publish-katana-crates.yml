@@ -1,9 +1,8 @@
-name: Publish KatanA crates 0.49.0-katana.2
+name: Publish KatanA crates 0.49.0-katana.3
 
 on:
   push:
-    branches: [release/v0.48.1-base]
-    paths: [.github/workflows/publish-katana-crates.yml]
+    tags: [crates-v0.49.0-katana.3]
 
 permissions:
   contents: read
@@ -15,8 +14,7 @@ jobs:
     if: github.repository == 'HiroyukiFuruno/katana-resvg'
     runs-on: ubuntu-latest
     env:
-      VERSION: 0.49.0-katana.2
-      REVIEWED: f94bece9353c0a917c78365275e88957bee1496b
+      VERSION: 0.49.0-katana.3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,8 +24,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git merge-base --is-ancestor "$REVIEWED" HEAD
-          git diff --exit-code "$REVIEWED" HEAD -- . ':!.github/workflows/publish-katana-crates.yml'
+          test "$(git rev-parse "refs/tags/v$VERSION^{commit}")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor HEAD origin/release/v0.48.1-base
           for package in katana-usvg katana-resvg; do
             cargo package --locked -p "$package" --list > "$RUNNER_TEMP/$package.files"
             grep -Fx LICENSE-MIT "$RUNNER_TEMP/$package.files"

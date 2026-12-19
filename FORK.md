@@ -2,7 +2,7 @@
 
 The current release candidate is based on upstream resvg v0.49.0
 (`66ee0dc7d787d7e0b0ab3085b7849f78838cf2ba`). Its candidate package versions
-are `katana-usvg` and `katana-resvg` `0.49.0-katana.2`; the Rust library names
+are `katana-usvg` and `katana-resvg` `0.49.0-katana.3`. The Rust library names
 remain `usvg` and `resvg`. This candidate is still under validation and has not
 been published or adopted by KRR. The earlier v0.48 merge and publication
 attempt remain historical evidence and do not establish a successful release.
