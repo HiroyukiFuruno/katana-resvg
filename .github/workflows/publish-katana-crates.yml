@@ -1,0 +1,59 @@
+name: Publish KatanA crates 0.49.0-katana.2
+
+on:
+  push:
+    branches: [release/v0.48.1-base]
+    paths: [.github/workflows/publish-katana-crates.yml]
+
+permissions:
+  contents: read
+
+concurrency: publish-katana-crates
+
+jobs:
+  publish:
+    if: github.repository == 'HiroyukiFuruno/katana-resvg'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: 0.49.0-katana.2
+      REVIEWED: f94bece9353c0a917c78365275e88957bee1496b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify reviewed release tree and package contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          git merge-base --is-ancestor "$REVIEWED" HEAD
+          git diff --exit-code "$REVIEWED" HEAD -- . ':!.github/workflows/publish-katana-crates.yml'
+          for package in katana-usvg katana-resvg; do
+            cargo package --locked -p "$package" --list > "$RUNNER_TEMP/$package.files"
+            grep -Fx LICENSE-MIT "$RUNNER_TEMP/$package.files"
+            grep -Fx LICENSE-APACHE "$RUNNER_TEMP/$package.files"
+          done
+      - name: Publish parser before renderer and verify each registry archive
+        shell: bash
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          for package in katana-usvg katana-resvg; do
+            archive="$package-$VERSION"
+            url="https://static.crates.io/crates/$package/$archive.crate"
+            output="$RUNNER_TEMP/$archive.crate"
+            status=$(curl -sSL -o "$output" -w '%{http_code}' "$url")
+            if [[ "$status" == 403 || "$status" == 404 ]]; then
+              cargo publish --locked --dry-run -p "$package@$VERSION"
+              cargo publish --locked -p "$package@$VERSION"
+            elif [[ "$status" != 200 ]]; then
+              echo "Unexpected archive status $status" >&2
+              exit 1
+            fi
+            (cd "$RUNNER_TEMP" && cargo info --registry crates-io "$package@$VERSION")
+            curl --retry 6 --retry-all-errors -fsSL "$url" -o "$output"
+            tar -xOf "$output" "$archive/.cargo_vcs_info.json" |
+              jq -e --arg sha "$GITHUB_SHA" '.git.sha1 == $sha and (.git.dirty != true)'
+            sha256sum "$output"
+          done
