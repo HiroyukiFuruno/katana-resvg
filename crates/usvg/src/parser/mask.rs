@@ -33,7 +33,10 @@ pub(crate) fn convert(
     // Only `userSpaceOnUse` masks can be shared,
     // because `objectBoundingBox` one will be converted into user one
     // and will become node-specific.
-    let cacheable = units == Units::UserSpaceOnUse && content_units == Units::UserSpaceOnUse;
+    // 同じ userSpaceOnUse でも呼び出し元ごとに context-fill と context-stroke が変わる。
+    let has_context = state.context_element.is_some();
+    let cacheable =
+        !has_context && units == Units::UserSpaceOnUse && content_units == Units::UserSpaceOnUse;
     if cacheable {
         if let Some(mask) = cache.masks.get(node.element_id()) {
             return Some(mask.clone());
@@ -62,8 +65,8 @@ pub(crate) fn convert(
     }
 
     let mut id = NonEmptyString::new(node.element_id().to_string())?;
-    // Generate ID only when we're parsing `objectBoundingBox` mask for the second time.
-    if !cacheable && cache.masks.contains_key(id.get()) {
+    // 呼び出し元の塗りを、通常参照でも使う元の ID には保存しない。
+    if has_context || (!cacheable && cache.masks.contains_key(id.get())) {
         id = cache.gen_mask_id();
     }
     let id_copy = id.get().to_string();
@@ -143,10 +146,15 @@ pub(crate) fn convert(
     }
 
     mask.root.calculate_bounding_boxes();
+    // <use> の変換状態を保持しない mask に objectBoundingBox を渡すため、共有前に解決する。
+    let context_bbox = state
+        .context_element
+        .as_ref()
+        .and_then(|_| object_bbox.map(|bbox| bbox.to_rect()));
     super::paint_server::update_paint_servers(
         &mut mask.root,
         Transform::default(),
-        None,
+        context_bbox,
         None,
         cache,
     );

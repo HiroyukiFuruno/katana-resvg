@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Create Release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: ${{ github.ref }}
           name: ${{ github.ref_name }}
@@ -25,7 +25,7 @@ jobs:
             - `resvg-0.*.0.tar.xz` is a sources archive with vendored Rust dependencies
             - `resvg-explorer-extension.exe` is an SVG thumbnailer for Windows Explorer
 
-            Check [CHANGELOG](https://github.com/linebender/resvg/blob/${{ github.ref }}/CHANGELOG.md).
+            Check [CHANGELOG](https://github.com/${{ github.repository }}/blob/${{ github.ref }}/CHANGELOG.md).
           draft: false
           prerelease: false
 
@@ -49,7 +49,7 @@ jobs:
       RUSTFLAGS: ${{ matrix.os == 'win' && '-Ctarget-feature=+crt-static' || '' }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Some weird CI glitch. Make sure we have the latest Rust.
       - name: Install latest stable toolchain
@@ -57,11 +57,11 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Build resvg
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Build usvg
         working-directory: crates/usvg
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Compress (Linux)
         if: matrix.os == 'linux'
@@ -88,7 +88,7 @@ jobs:
           7z a -tzip -mx9 usvg-%SUFFIX%.zip usvg.exe
 
       - name: Upload binaries
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: ${{ github.ref }}
           files: |
@@ -101,7 +101,7 @@ jobs:
     needs: ["create-release"]
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Make vendored archive
         id: make_archive
@@ -139,7 +139,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Upload archive
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: ${{ github.ref }}
           files: ${{ steps.make_archive.outputs.archive_path }}
@@ -152,11 +152,11 @@ jobs:
       RUSTFLAGS: -Ctarget-feature=+crt-static # make sure it's static
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build thumbnailer
         working-directory: tools/explorer-thumbnailer
-        run: cargo build --release
+        run: cargo build --release --locked
 
       - name: Build thumbnailer installer
         working-directory: tools/explorer-thumbnailer/install
@@ -165,7 +165,7 @@ jobs:
           "%programfiles(x86)%\Inno Setup 6\iscc.exe" "installer.iss"
 
       - name: Upload installer
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: ${{ github.ref }}
           files: tools/explorer-thumbnailer/install/resvg-explorer-extension.exe
