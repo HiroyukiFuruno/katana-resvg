@@ -8,6 +8,10 @@ This changelog also contains important changes in dependencies.
 
 ## [Unreleased]
 
+## [0.49.0-katana.3]
+
+- Refresh the standalone Explorer thumbnailer lockfile and test its locked release build before tagging.
+
 ## [0.49.0-katana.2]
 
 - Keep the calling element’s gradient bounds when a mask uses context fill.
