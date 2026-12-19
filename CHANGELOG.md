@@ -1060,7 +1060,7 @@ This release has an MSRV of 1.65 for `usvg` and 1.67.1 for `resvg` and the C API
 
 ### Fixed
 - (usvg) Do not panic when a font has a zero-sized underline thickness.
-- (usvg) Multiple `textPath` processing fixes by [chubei-oppen](https://github.com/chubei-oppen).
+- (usvg) Multiple `textPath` processing fixes by <https://github.com/chubei-oppen>.
 - (qt-api) `boundsOnElement` and `boundingBox` were returning transposed bounds.
 
 ## [0.11.0] - 2020-07-04
