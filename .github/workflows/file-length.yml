@@ -1,0 +1,38 @@
+name: Implementation file length
+
+on: [pull_request, push]
+
+permissions:
+  contents: read
+
+jobs:
+  length:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Check changed files and boundary cases
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            BASE=$(git merge-base HEAD origin/release/v0.48.1-base)
+            if [[ "$BASE" == "$(git rev-parse HEAD)" ]]; then
+              BASE=$(git rev-parse HEAD^1)
+            fi
+          fi
+          python3 tools/check_file_length.py "$BASE"
+          python3 -B -m unittest discover -s tools -p test_file_length.py
+          directory=$(mktemp -d)
+          script="$PWD/tools/check_file_length.py"
+          cd "$directory"
+          git init -q
+          git config user.email test@example.invalid
+          git config user.name Fixture
+          git commit --allow-empty -qm base
+          seq 200 > sample.rs
+          python3 "$script"
+          echo line >> sample.rs
+          if python3 "$script" 2> result; then exit 1; fi
+          grep -F "sample.rs: 201 > 200" result

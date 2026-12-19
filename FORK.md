@@ -2,14 +2,14 @@
 
 The current release candidate is based on upstream resvg v0.49.0
 (`66ee0dc7d787d7e0b0ab3085b7849f78838cf2ba`). Its candidate package versions
-are `katana-usvg` and `katana-resvg` `0.49.0-katana.1`; the Rust library names
+are `katana-usvg` and `katana-resvg` `0.49.0-katana.2`; the Rust library names
 remain `usvg` and `resvg`. This candidate is still under validation and has not
 been published or adopted by KRR. The earlier v0.48 merge and publication
 attempt remain historical evidence and do not establish a successful release.
 The original Apache-2.0 OR MIT licenses and contributor attribution remain in
 effect.
 
-The approved fork-specific scope remains limited to these three fixes:
+The original fork introduced three fixes for issue #1.
 
 - Preserve primary-font glyphs when fallback-font shaping supplies missing
   glyphs.
@@ -21,7 +21,10 @@ Upstream v0.49.0 already includes dominant-baseline inheritance through nested
 text elements. That upstream behavior is retained in this candidate and is
 separate from the three approved fork-specific fixes.
 
-Tracking: https://github.com/HiroyukiFuruno/katana-resvg/issues/1
+[Issue #1](https://github.com/HiroyukiFuruno/katana-resvg/issues/1) tracks the original fixes.
+[Issue #4](https://github.com/HiroyukiFuruno/katana-resvg/issues/4) covers a separate
+SVG compatibility fix for context paints in masks. The regression compares the
+paint inherited from a `<use>` element with an explicit gradient.
 
 ## Maintenance and exit policy
 

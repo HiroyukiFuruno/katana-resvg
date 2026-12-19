@@ -8,6 +8,12 @@ This changelog also contains important changes in dependencies.
 
 ## [Unreleased]
 
+## [0.49.0-katana.2]
+
+- Keep the calling element’s gradient bounds when a mask uses context fill.
+- Isolate Windows release verification for the renderer and Explorer thumbnailer.
+- Update dependencies and retain zune-jpeg 0.5.15 to match the reference images.
+
 ## [0.49.0] 2026-10-24
 
 This release has an MSRV of 1.85.0 for `usvg` and `resvg` and the C API.
@@ -1054,7 +1060,7 @@ This release has an MSRV of 1.65 for `usvg` and 1.67.1 for `resvg` and the C API
 
 ### Fixed
 - (usvg) Do not panic when a font has a zero-sized underline thickness.
-- (usvg) Multiple `textPath` processing fixes by [chubei-oppen](https://github.com/chubei-oppen).
+- (usvg) Multiple `textPath` processing fixes by <https://github.com/chubei-oppen>.
 - (qt-api) `boundsOnElement` and `boundingBox` were returning transposed bounds.
 
 ## [0.11.0] - 2020-07-04
